@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
-const Cell = ({ value, onClick, isWinningCell, disabled }) => {
+const Cell = ({ index, value, onClick, isWinningCell, disabled }) => {
     return (
         <button
             className={`
@@ -10,6 +10,7 @@ const Cell = ({ value, onClick, isWinningCell, disabled }) => {
         ${isWinningCell ? 'ring-4 ring-yellow-400 animate-pulse' : ''}
         ${disabled ? 'cursor-not-allowed opacity-80' : 'cursor-pointer'}
       `}
+            aria-label={`Cell ${index + 1}, ${value || "empty"}`}
             onClick={onClick}
             disabled={disabled}
         >

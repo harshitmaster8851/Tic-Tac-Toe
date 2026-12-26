@@ -7,6 +7,7 @@ const Board = ({ board, onCellClick, winningLine, isXNext, disabled }) => {
             {board.map((cell, index) => (
                 <Cell
                     key={index}
+                    index={index}
                     value={cell}
                     onClick={() => onCellClick(index)}
                     isWinningCell={winningLine?.includes(index)}

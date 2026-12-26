@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { FaGithub } from 'react-icons/fa';
 import { io } from 'socket.io-client';
 import Board from './Board';
 import Modal from './Modal';
@@ -23,8 +24,6 @@ const Game = () => {
     const [difficulty, setDifficulty] = useState('easy');
     const [room, setRoom] = useState('');
     const [playerSymbol, setPlayerSymbol] = useState(null); // 'X' or 'O' for online
-    const [isMyTurn, setIsMyTurn] = useState(true);
-    const [turnMessage, setTurnMessage] = useState('');
     const [waitingForOpponent, setWaitingForOpponent] = useState(false);
 
     // Refs to track current values for reconnection handler (closures in useEffect([]) are stale)
@@ -69,7 +68,6 @@ const Game = () => {
             const { room: roomID, symbol, waiting } = data;
             setRoom(roomID);
             setPlayerSymbol(symbol);
-            setIsMyTurn(symbol === 'X');
             setWaitingForOpponent(waiting);
             console.log(`Joined room ${roomID} as ${symbol}, waiting: ${waiting}`);
         });
@@ -170,26 +168,20 @@ const Game = () => {
     }, [board, isXNext, gameMode, winner, difficulty]);
 
     const performMove = (index, player) => {
-        setBoard(prev => {
-            const newBoard = [...prev];
-            newBoard[index] = player;
+        const newBoard = [...board];
+        newBoard[index] = player;
 
-            const winInfo = checkWinner(newBoard);
-            if (winInfo) {
-                setWinner(winInfo.winner);
-                setWinningLine(winInfo.line);
-            } else if (checkDraw(newBoard)) {
-                setWinner('Draw');
-            } else {
-                setIsXNext(prevTurn => !prevTurn);
-            }
-
-            return newBoard;
-        });
-
-        if (gameMode === 'online' && player === playerSymbol) {
-            setIsMyTurn(false);
+        const winInfo = checkWinner(newBoard);
+        if (winInfo) {
+            setWinner(winInfo.winner);
+            setWinningLine(winInfo.line);
+        } else if (checkDraw(newBoard)) {
+            setWinner('Draw');
+        } else {
+            setIsXNext(prevTurn => !prevTurn);
         }
+
+        setBoard(newBoard);
     };
 
     const handleCellClick = (index) => {
@@ -210,14 +202,8 @@ const Game = () => {
     };
 
     const joinRoomWhenReady = (roomCode) => {
-        if (socket.connected) {
-            socket.emit('join_room', roomCode);
-        } else {
-            socket.connect();
-            socket.once('connect', () => {
-                socket.emit('join_room', roomCode);
-            });
-        }
+        if (!socket.connected) socket.connect();
+        socket.emit('join_room', roomCode);
     };
 
     const handleStartGame = (mode, diff = 'easy') => {
@@ -226,6 +212,7 @@ const Game = () => {
 
         if (mode === 'online-create' || mode === 'online-random') {
             const newRoom = Math.random().toString(36).substring(2, 8).toUpperCase();
+            setWaitingForOpponent(true);
             joinRoomWhenReady(newRoom);
             setRoom(newRoom);
             // Symbol will be assigned by server via 'room_joined'
@@ -238,6 +225,7 @@ const Game = () => {
     const handleJoinGame = (inputRoom) => {
         if (!inputRoom) return;
         resetGame(false, true);
+        setWaitingForOpponent(true);
         joinRoomWhenReady(inputRoom.toUpperCase());
         setRoom(inputRoom.toUpperCase());
         // Symbol will be assigned by server via 'room_joined'
@@ -254,7 +242,6 @@ const Game = () => {
         if (fullReset) {
             setRoom('');
             setPlayerSymbol(null);
-            setIsMyTurn(true);
             setWaitingForOpponent(false);
         } else if (gameMode === 'online') {
             // For online, tell server to reset — server will broadcast back via 'game_reset_ack'
@@ -263,36 +250,36 @@ const Game = () => {
     };
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 text-white p-4 font-sans">
+        <div className="flex flex-col items-center justify-center min-h-[100svh] bg-gradient-to-br from-indigo-950 via-purple-900 to-slate-950 text-white p-4 font-sans">
             {!gameMode ? (
                 <Menu onStartGame={handleStartGame} onJoinGame={handleJoinGame} />
             ) : (
                 <>
-                    <h1 className="text-4xl font-extrabold mb-8 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-600">
+                    <h1 className="text-4xl font-extrabold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-pink-300">
                         Tic Tac Toe
                     </h1>
 
                     <div className="flex justify-between w-full max-w-xs mb-6 text-xl font-semibold bg-gray-800 p-3 rounded-xl shadow-inner">
-                        <div className={`px-4 py-2 rounded-lg transition-colors ${isXNext ? 'bg-blue-900 text-blue-300' : 'text-gray-500'}`}>
+                        <div className={`px-4 py-2 rounded-lg transition-colors ${isXNext ? 'bg-blue-900 text-blue-300' : 'text-gray-400'}`}>
                             Player X
                         </div>
-                        <div className={`px-4 py-2 rounded-lg transition-colors ${!isXNext ? 'bg-red-900 text-red-300' : 'text-gray-500'}`}>
+                        <div className={`px-4 py-2 rounded-lg transition-colors ${!isXNext ? 'bg-red-900 text-red-300' : 'text-gray-400'}`}>
                             Player O
                         </div>
                     </div>
 
                     {gameMode === 'online' && (
-                        <div className="mb-6 bg-gray-800 px-6 py-3 rounded-lg border border-gray-700 flex flex-col items-center">
+                        <div className="mb-4 bg-gray-800 px-4 py-3 rounded-lg border border-gray-700 flex flex-col items-center">
                             <span className="text-gray-400 text-sm mb-1">Room Code</span>
                             <span className="font-mono text-2xl font-bold text-yellow-400 tracking-wider select-all">{room}</span>
-                            <span className="text-xs text-gray-500 mt-2">Share this code with your friend</span>
+                            <span className="text-sm text-gray-300 mt-2">{playerSymbol ? 'You are ' + playerSymbol + ' · Share this code with a friend' : 'The server may take a minute to start.'}</span>
                         </div>
                     )}
 
                     {/* Waiting for opponent indicator */}
                     {gameMode === 'online' && waitingForOpponent && (
                         <div className="mb-4 text-lg animate-pulse text-yellow-300">
-                            Waiting for opponent to join...
+                            {playerSymbol ? 'Waiting for opponent to join…' : 'Connecting to the game server…'}
                         </div>
                     )}
 
@@ -303,7 +290,7 @@ const Game = () => {
                                 ? (isXNext && playerSymbol === 'X') || (!isXNext && playerSymbol === 'O')
                                     ? "Your Turn"
                                     : "Opponent's Turn..."
-                                : isMyTurn ? "Your Turn" : "Opponent's Turn..."
+                                : isXNext ? 'Your Turn' : 'AI is thinking…'
                             }
                         </div>
                     )}
@@ -322,7 +309,7 @@ const Game = () => {
                             // Disconnect socket if online?
                             if (gameMode === 'online') socket.disconnect();
                         }}
-                        className="mt-10 text-gray-400 hover:text-white underline transition-colors"
+                        className="mt-7 text-purple-200 hover:text-white underline transition-colors"
                     >
                         Exit to Main Menu
                     </button>
@@ -336,10 +323,10 @@ const Game = () => {
                             <p className="text-xl text-gray-300">
                                 {winner === 'Draw' ? 'It\'s a tie! Well played.' : `Stellar victory for Player ${winner}!`}
                             </p>
-                            <div className="flex gap-4">
+                            <div className="flex flex-wrap justify-center gap-4">
                                 <button
                                     onClick={() => resetGame()}
-                                    className="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105"
+                                    className="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-transform hover:scale-105"
                                 >
                                     Play Again
                                 </button>
@@ -348,7 +335,7 @@ const Game = () => {
                                         setGameMode(null);
                                         if (gameMode === 'online') socket.disconnect();
                                     }}
-                                    className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105"
+                                    className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-transform hover:scale-105"
                                 >
                                     Menu
                                 </button>
@@ -357,17 +344,17 @@ const Game = () => {
                     </Modal>
                 </>
             )}
-            <div className="fixed bottom-4 right-4 text-white font-bold text-sm opacity-50 hover:opacity-100 transition-opacity flex items-center gap-2">
-                © Copyright 2026.
+            <footer className="mt-10 text-sm text-purple-200 flex items-center gap-1.5">
+                Hosted by
                 <a
-                    href="https://mail.google.com/mail/?view=cm&to=bhaskarshamoray11@gmail.com"
+                    href="https://github.com/harshitmaster8851"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-full shadow-lg transition-transform hover:scale-105 no-underline"
+                    className="inline-flex gap-1.5 items-center text-white font-semibold hover:underline underline-offset-4"
                 >
-                    Er.Bsr
+                    <FaGithub aria-hidden="true" /> Harshit
                 </a>
-            </div>
+            </footer>
         </div>
     );
 };
