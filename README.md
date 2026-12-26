@@ -1,5 +1,7 @@
 # 🎮 Tic-Tac-Toe - Full Stack Multiplayer Game
 
+**[Play the live demo](https://harshitmaster8851.github.io/Tic-Tac-Toe/)** · Hosted by [Harshit Rastogi](https://github.com/harshitmaster8851)
+
 A modern, feature-rich Tic-Tac-Toe application built with **React** and **Node.js**, featuring real-time multiplayer capabilities, AI opponents, and secure authentication.
 
 ## ✨ Key Features
@@ -51,7 +53,7 @@ Follow these instructions to set up the project locally.
 
 1.  **Clone the Repository**
     ```bash
-    git clone https://github.com/BSR0804/Tic-Tac-Toe.git
+    git clone https://github.com/harshitmaster8851/Tic-Tac-Toe.git
     cd Tic-Tac-Toe
     ```
 
@@ -82,3 +84,5 @@ Contributions are welcome! Feel free to fork the repository and submit a pull re
 ## 📄 License
 
 This project is open-source and available under the [MIT License](LICENSE).
+
+[Original project credits](NOTICE.txt)

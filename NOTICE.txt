@@ -1,0 +1,7 @@
+Tic-Tac-Toe
+
+Original game © Copyright 2026. Er.Bsr (BSR0804).
+Original source referenced by the project: https://github.com/BSR0804/Tic-Tac-Toe
+
+This repository and its live demo are maintained by Harshit Rastogi.
+https://github.com/harshitmaster8851
