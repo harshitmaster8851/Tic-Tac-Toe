@@ -1,0 +1,25 @@
+{
+  "name": "harshit-tic-tac-toe",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "start": "node server/local.mjs",
+    "dev": "node server/local.mjs",
+    "check": "npm test && npm run build && node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/space-grotesk": "5.2.5",
+    "lucide-react": "0.468.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
